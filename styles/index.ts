@@ -122,7 +122,7 @@ export const createUserStyles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   infoBox: {
-    backgroundColor: '#F2F2F7',
+    backgroundColor: '#151718',
     padding: 15,
     borderRadius: 8,
     marginVertical: 10,
@@ -186,7 +186,7 @@ export const scheduleStyles = StyleSheet.create({
     marginBottom: 30,
     padding: 20,
     borderRadius: 12,
-    backgroundColor: '#F2F2F7',
+    backgroundColor: '#151718',
   },
   sectionTitle: {
     fontSize: 18,
@@ -336,7 +336,7 @@ export const adminStyles = StyleSheet.create({
     flex: 1,
     padding: 20,
     borderRadius: 12,
-    backgroundColor: '#F2F2F7',
+    backgroundColor: '#151718',
     alignItems: 'center',
   },
   statNumber: {
@@ -369,12 +369,13 @@ export const adminStyles = StyleSheet.create({
     textAlign: 'center',
   },
   deliveryCard: {
-    backgroundColor: '#fff',
+    backgroundColor: '#151718',
     padding: 15,
     borderRadius: 12,
     marginBottom: 15,
-    borderWidth: 1,
+    borderWidth: 10,
     borderColor: '#E5E5EA',
+    position: 'relative',
   },
   deliveryHeader: {
     flexDirection: 'row',
@@ -425,6 +426,7 @@ export const adminStyles = StyleSheet.create({
   },
 });
 
+// === USER DELIVERIES STYLES ===
 export const userDeliveriesStyles = StyleSheet.create({
   container: {
     flex: 1,
@@ -437,7 +439,7 @@ export const userDeliveriesStyles = StyleSheet.create({
     marginBottom: 20,
   },
   title: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: 'bold',
   },
   logoutButton: {
@@ -456,14 +458,14 @@ export const userDeliveriesStyles = StyleSheet.create({
   statsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 30,
-    gap: 10,
+    marginBottom: 3,
+    gap: 1,
   },
   statCard: {
     flex: 1,
     padding: 20,
     borderRadius: 12,
-    backgroundColor: '#F2F2F7',
+    backgroundColor: '#151718',
     alignItems: 'center',
   },
   statNumber: {
@@ -496,12 +498,13 @@ export const userDeliveriesStyles = StyleSheet.create({
     textAlign: 'center',
   },
   deliveryCard: {
-    backgroundColor: '#fff',
-    padding: 15,
-    borderRadius: 12,
+    backgroundColor: '#151718',
+    padding: 10,
+    borderRadius: 15,
     marginBottom: 15,
     borderWidth: 1,
     borderColor: '#E5E5EA',
+    position: 'relative', // importante para a badge
   },
   deliveryHeader: {
     flexDirection: 'row',
@@ -513,20 +516,15 @@ export const userDeliveriesStyles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
   },
-  statusBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  statusText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '600',
-  },
   deliveryInfo: {
     fontSize: 14,
     marginBottom: 5,
     opacity: 0.8,
+  },
+  statusBadgeBottomRightWrapper: {
+    position: 'absolute',
+    bottom: 10,
+    right: 10,
   },
   navigationButtons: {
     flexDirection: 'row',
