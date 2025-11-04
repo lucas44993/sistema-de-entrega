@@ -58,9 +58,7 @@ export default function LoginScreen() {
           />
         </ThemedView>
 
-        <ThemedText style={loginStyles.passwordHint}>
-          Senha padrão: 123456
-        </ThemedText>
+        {/* Removido hint de senha padrão */}
 
         <Button
           title="Entrar"

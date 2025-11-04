@@ -12,10 +12,11 @@ export default function CreateUserScreen() {
   const [name, setName] = React.useState('');
   const [email, setEmail] = React.useState('');
   const [address, setAddress] = React.useState('');
+  const [password, setPassword] = React.useState('');
   const { createNewUser, loading } = useCreateUser();
 
   const handleCreateUser = () => {
-    createNewUser(name, email, address);
+    createNewUser(name, email, address, password);
   };
 
   const handleBack = () => {
@@ -76,18 +77,17 @@ export default function CreateUserScreen() {
               />
             </ThemedView>
 
-            <ThemedView style={createUserStyles.infoBox}>
-              <ThemedText style={createUserStyles.infoTitle}>Informações Importantes:</ThemedText>
-              <ThemedText style={createUserStyles.infoText}>
-                • A senha padrão será: 123456
-              </ThemedText>
-              <ThemedText style={createUserStyles.infoText}>
-                • O usuário poderá fazer login imediatamente após a criação
-              </ThemedText>
-              <ThemedText style={createUserStyles.infoText}>
-                • Cada email só pode ser usado uma vez
-              </ThemedText>
-            </ThemedView>
+          <ThemedView style={createUserStyles.inputContainer}>
+            <ThemedText style={createUserStyles.label}>Senha:</ThemedText>
+            <TextInput
+              style={createUserStyles.input}
+              value={password}
+              onChangeText={setPassword}
+              placeholder="Defina uma senha segura"
+              secureTextEntry
+              autoCapitalize="none"
+            />
+          </ThemedView>
 
             <Button
               title="Criar Usuário"

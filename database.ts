@@ -1,4 +1,5 @@
 import * as SQLite from 'expo-sqlite';
+import { sha256 } from 'js-sha256';
 
 const db = SQLite.openDatabaseSync('delivery_app.db');
 
@@ -20,7 +21,6 @@ export interface Appointment {
   createdAt: string;
 }
 
-// Inicializar o banco de dados
 export const initDatabase = () => {
   return new Promise<void>((resolve, reject) => {
     try {
@@ -31,9 +31,21 @@ export const initDatabase = () => {
           name TEXT NOT NULL,
           address TEXT NOT NULL,
           isAdmin INTEGER DEFAULT 0,
+          passwordHash TEXT,
+          passwordSalt TEXT,
           createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
         );
       `);
+
+      try {
+        db.execSync(`ALTER TABLE users ADD COLUMN passwordHash TEXT`);
+      } catch (e) {
+      }
+
+      try {
+        db.execSync(`ALTER TABLE users ADD COLUMN passwordSalt TEXT`);
+      } catch (e) {
+      }
 
       db.execSync(`
         CREATE TABLE IF NOT EXISTS appointments (
@@ -47,17 +59,29 @@ export const initDatabase = () => {
         );
       `);
 
-      // Inserir usuário admin padrão
+      const generateSalt = () => Array.from({ length: 16 }, () => Math.floor(Math.random() * 256).toString(16).padStart(2, '0')).join('');
+      const hashWithSalt = (password: string, salt: string, iterations = 10000) => {
+        let h = salt + ':' + password;
+        for (let i = 0; i < iterations; i++) h = sha256(h);
+        return h;
+      };
+
+      const adminSalt = generateSalt();
+      const adminHash = hashWithSalt('123456', adminSalt);
       db.runSync(
-        `INSERT OR IGNORE INTO users (email, name, address, isAdmin) VALUES (?, ?, ?, ?)`,
-        ['admin@admin.com', 'Administrador', 'Endereço Admin', 1]
+        `INSERT OR IGNORE INTO users (email, name, address, isAdmin, passwordHash, passwordSalt) VALUES (?, ?, ?, ?, ?, ?)`,
+        ['admin@admin.com', 'Administrador', 'Endereço Admin', 1, adminHash, adminSalt]
       );
 
-      // Inserir alguns usuários de exemplo
-      db.runSync(
-        `INSERT OR IGNORE INTO users (email, name, address, isAdmin) VALUES (?, ?, ?, ?)`,
-        ['luquinhas@mdisia.com', 'Lucas', 'Rua das Flores, 123', 0]
-      );
+      try {
+        const rows: any[] = db.getAllSync(`SELECT id FROM users WHERE passwordHash IS NULL OR passwordSalt IS NULL`);
+        for (const row of rows) {
+          const fixSalt = generateSalt();
+          const fixHash = hashWithSalt('123456', fixSalt);
+          db.runSync(`UPDATE users SET passwordHash = ?, passwordSalt = ? WHERE id = ?`, [fixHash, fixSalt, row.id]);
+        }
+      } catch (e) {
+      }
 
       console.log('Banco de dados inicializado com sucesso');
       resolve();
@@ -68,13 +92,15 @@ export const initDatabase = () => {
   });
 };
 
-// Funções para usuários
-export const createUser = (email: string, name: string, address: string): Promise<number> => {
+export const createUser = (email: string, name: string, address: string, password: string): Promise<number> => {
   return new Promise((resolve, reject) => {
     try {
+      const salt = Array.from({ length: 16 }, () => Math.floor(Math.random() * 256).toString(16).padStart(2, '0')).join('');
+      let hash = salt + ':' + password;
+      for (let i = 0; i < 10000; i++) hash = sha256(hash);
       const result = db.runSync(
-        'INSERT INTO users (email, name, address) VALUES (?, ?, ?)',
-        [email, name, address]
+        'INSERT INTO users (email, name, address, passwordHash, passwordSalt) VALUES (?, ?, ?, ?, ?)',
+        [email, name, address, hash, salt]
       );
       resolve(result.lastInsertRowId);
     } catch (error) {
@@ -112,6 +138,36 @@ export const getUserByEmail = (email: string): Promise<User | null> => {
   });
 };
 
+export const getUserWithPasswordByEmail = (email: string): Promise<(User & { passwordHash: string | null, passwordSalt: string | null }) | null> => {
+  return new Promise((resolve, reject) => {
+    try {
+      const result = db.getAllSync(
+        'SELECT * FROM users WHERE email = ?',
+        [email]
+      );
+
+      if (result.length > 0) {
+        const user = result[0] as any;
+        resolve({
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          address: user.address,
+          isAdmin: user.isAdmin === 1,
+          createdAt: user.createdAt,
+          passwordHash: user.passwordHash ?? null,
+          passwordSalt: user.passwordSalt ?? null
+        });
+      } else {
+        resolve(null);
+      }
+    } catch (error) {
+      console.error('Erro ao buscar usuário para autenticação:', error);
+      reject(error);
+    }
+  });
+};
+
 export const getAllUsers = (): Promise<User[]> => {
   return new Promise((resolve, reject) => {
     try {
@@ -132,7 +188,6 @@ export const getAllUsers = (): Promise<User[]> => {
   });
 };
 
-// Funções para agendamentos
 export const createAppointment = (userId: number, date: string, time: string): Promise<number> => {
   return new Promise((resolve, reject) => {
     try {
@@ -140,6 +195,7 @@ export const createAppointment = (userId: number, date: string, time: string): P
         'INSERT INTO appointments (userId, date, time) VALUES (?, ?, ?)',
         [userId, date, time]
       );
+      dbChangeEmit('appointments:created');
       resolve(result.lastInsertRowId);
     } catch (error) {
       console.error('Erro ao criar agendamento:', error);
@@ -207,6 +263,7 @@ export const updateAppointmentStatus = (id: number, status: 'completed' | 'faile
         'UPDATE appointments SET status = ? WHERE id = ?',
         [status, id]
       );
+      dbChangeEmit('appointments:updated');
       resolve();
     } catch (error) {
       console.error('Erro ao atualizar status do agendamento:', error);
@@ -253,5 +310,21 @@ export const isDateFullyBooked = (date: string): Promise<boolean> => {
       console.error('Erro ao verificar se data está lotada:', error);
       reject(error);
     }
+  });
+};
+
+type DbChangeListener = (event: string) => void;
+const dbChangeListeners = new Set<DbChangeListener>();
+
+export const dbChangeSubscribe = (listener: DbChangeListener) => {
+  dbChangeListeners.add(listener);
+  return () => {
+    dbChangeListeners.delete(listener);
+  };
+};
+
+const dbChangeEmit = (event: string) => {
+  dbChangeListeners.forEach(l => {
+    try { l(event); } catch {}
   });
 };
