@@ -80,7 +80,7 @@ export const LogoutButton: React.FC<LogoutButtonProps> = ({ onPress }) => {
     <TouchableOpacity
       style={{
         padding: 8,
-        borderRadius: 6,
+        borderRadius: 8,
         borderWidth: 1,
         borderColor: '#FF3B30',
       }}
@@ -106,7 +106,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
         return '#FF3B30';
       default:
         return '#FF9500';
-    }
+      
+      }
   };
 
   const getStatusText = (status: string) => {
@@ -123,10 +124,11 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
   return (
     <View
       style={{
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderRadius: 16,
+        paddingHorizontal: 6,
+        paddingVertical: 2,
+        borderRadius: 8,
         backgroundColor: getStatusColor(status),
+        
       }}
     >
       <ThemedText style={{ color: '#fff', fontSize: 12, fontWeight: '600' }}>

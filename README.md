@@ -119,7 +119,7 @@ my-app/
 ## 📱 Executar o Projeto
 
 ```bash
-npm start
+npm start..
 ```
 
 O app está completamente refatorado seguindo as melhores práticas de desenvolvimento, com código mais limpo, manutenível e escalável.
